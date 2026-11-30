@@ -23,6 +23,9 @@ DompetKu menggunakan standar **Semantic Versioning (`XX.YY.ZZ`)**, di mana setia
 
 ## Riwayat Versi
 
+## [1.1.2] - 2026-12-01 — Patch Update
+- Menyamakan favicon web (`icon.svg`, `favicon.ico`, `apple-icon.png`) dan ikon launcher aplikasi Android (adaptive icon & mipmap PNG) dengan logo **DompetKu** (`#eff6ee` + ikon `Wallet2` `#273043`).
+
 ## [1.1.1] - 2026-12-01 — Patch Update
 - Mengaktifkan **signing keystore rilis permanen** (PKCS#12) di GitHub Actions Secrets dan Gradle (`storeType "PKCS12"`) agar signature APK selalu konsisten di setiap rilis dan *in-app update* Android tidak mengalami konflik paket (`App not installed as package conflicts with an existing package`).
 
