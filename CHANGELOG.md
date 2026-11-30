@@ -23,6 +23,9 @@ DompetKu menggunakan standar **Semantic Versioning (`XX.YY.ZZ`)**, di mana setia
 
 ## Riwayat Versi
 
+## [1.1.1] - 2026-12-01 — Patch Update
+- Mengaktifkan **signing keystore rilis permanen** (PKCS#12) di GitHub Actions Secrets dan Gradle (`storeType "PKCS12"`) agar signature APK selalu konsisten di setiap rilis dan *in-app update* Android tidak mengalami konflik paket (`App not installed as package conflicts with an existing package`).
+
 ## [1.1.0] - 2026-12-01 — Minor Update
 - Perombakan menyeluruh antarmuka (UI/UX) mengikuti konvensi `ui-ux-pro-max` dengan sistem **3 warna editorial (`#273043`, `#9197ae`, `#eff6ee`)** dan dukungan penuh **Light Mode** & **Dark Mode** (`design-system/MASTER.md`).
 - Penggantian seluruh ikon kategori berbasis emoji dengan ikon vektor `lucide-react` yang konsisten melalui `CategoryIcon` (tetap kompatibel dengan data kategori/emoji lama).

@@ -72,6 +72,7 @@ jobs:
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "${{ runner.temp }}/dompetku-release.p12"
             echo "ANDROID_KEYSTORE_PATH=${{ runner.temp }}/dompetku-release.p12" >> "$GITHUB_ENV"
+            echo "Using persistent release signing keystore."
           else
             echo "::notice::ANDROID_KEYSTORE_BASE64 is not set. Falling back to debug signing key. Run 'npm run android:setup-keystore' for consistent release signing."
           fi

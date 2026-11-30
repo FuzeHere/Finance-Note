@@ -56,6 +56,9 @@ android {
     signingConfigs {
         release {
             if (hasReleaseKeystore) {
+                if (ksPath.toLowerCase().endsWith(".p12")) {
+                    storeType "PKCS12"
+                }
                 storeFile file(ksPath)
                 storePassword ksPass
                 keyAlias kAlias
