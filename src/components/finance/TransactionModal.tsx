@@ -8,6 +8,7 @@ import { TransactionType } from '../../lib/types';
 import { formatIDR, parseIDRInput } from '../../lib/finance/currency';
 import { getTodayDateString } from '../../lib/finance/dates';
 import { CategoryManagerModal } from './CategoryManagerModal';
+import { CategoryIcon } from '../common/CategoryIcon';
 
 interface TransactionModalProps {
   isOpen: boolean;
@@ -26,7 +27,6 @@ function TransactionModalForm({
 
   const isEditing = Boolean(editingTransaction);
 
-  // Inisialisasi state form langsung dari data awal tanpa useEffect cascading
   const [type, setType] = useState<TransactionType>(() => {
     return editingTransaction ? editingTransaction.type : initialType;
   });
@@ -143,12 +143,17 @@ function TransactionModalForm({
           note: note.trim() || undefined,
         });
 
-        confetti({
-          particleCount: 25,
-          spread: 60,
-          origin: { y: 0.8 },
-          colors: ['#10b981', '#06b6d4', '#f59e0b'],
-        });
+        const prefersReduced =
+          typeof window !== 'undefined' &&
+          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (!prefersReduced) {
+          confetti({
+            particleCount: 24,
+            spread: 55,
+            origin: { y: 0.8 },
+            colors: ['#273043', '#9197ae', '#eff6ee'],
+          });
+        }
       }
 
       onClose();
@@ -160,75 +165,69 @@ function TransactionModalForm({
   };
 
   return (
-    <div 
-      className="w-full max-w-md bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto no-scrollbar animate-in slide-in-from-bottom duration-200"
+    <div
+      className="w-full max-w-md bg-surface border-t sm:border border-line rounded-t-2xl sm:rounded-2xl p-5 shadow-xl max-h-[92vh] overflow-y-auto no-scrollbar animate-in slide-in-from-bottom duration-200 text-fg"
       role="dialog"
+      aria-modal="true"
+      aria-label={isEditing ? 'Ubah Transaksi' : 'Catat Transaksi'}
     >
       {/* Header Modal */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-        <h2 className="text-lg font-bold text-white">
+      <div className="flex items-center justify-between pb-3 border-b border-line">
+        <h2 className="text-base font-bold text-fg">
           {isEditing ? 'Ubah Transaksi' : 'Catat Transaksi'}
         </h2>
         <button
+          type="button"
           onClick={onClose}
-          className="p-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+          className="w-9 h-9 rounded-lg text-fg-muted hover:text-fg hover:bg-elevated flex items-center justify-center transition-colors cursor-pointer"
+          aria-label="Tutup modal"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
 
       {/* Segmented Control Tipe Transaksi */}
-      <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-800/80 rounded-xl my-4 border border-slate-700/50">
-        <button
-          type="button"
-          onClick={() => handleTypeChange('expense')}
-          className={`py-2 text-xs font-semibold rounded-lg transition-all ${
-            type === 'expense'
-              ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          Pengeluaran
-        </button>
-        <button
-          type="button"
-          onClick={() => handleTypeChange('income')}
-          className={`py-2 text-xs font-semibold rounded-lg transition-all ${
-            type === 'income'
-              ? 'bg-emerald-500 text-slate-950 font-bold shadow-md shadow-emerald-500/20'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          Pemasukan
-        </button>
-        <button
-          type="button"
-          onClick={() => handleTypeChange('transfer')}
-          className={`py-2 text-xs font-semibold rounded-lg transition-all ${
-            type === 'transfer'
-              ? 'bg-sky-500 text-white shadow-md shadow-sky-500/20'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          Transfer
-        </button>
+      <div className="grid grid-cols-3 gap-1 p-1 bg-elevated rounded-xl my-4 border border-line">
+        {(
+          [
+            { id: 'expense', label: 'Pengeluaran' },
+            { id: 'income', label: 'Pemasukan' },
+            { id: 'transfer', label: 'Transfer' },
+          ] as const
+        ).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => handleTypeChange(item.id)}
+            className={`min-h-10 text-xs font-semibold rounded-lg transition-colors duration-150 cursor-pointer ${
+              type === item.id
+                ? 'bg-primary text-primary-fg'
+                : 'text-fg-secondary hover:text-fg'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
 
       {errorMessage && (
-        <div className="mb-4 p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-center gap-2 text-xs text-rose-300">
-          <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+        <div
+          role="alert"
+          className="mb-4 p-3 rounded-xl bg-elevated border border-line-strong flex items-center gap-2 text-xs text-fg"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Input Nominal Utama */}
-        <div className="bg-slate-800/50 p-4 rounded-2xl border border-slate-700/60 text-center">
-          <label className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
+        <div className="bg-canvas p-4 rounded-xl border border-line text-center">
+          <label className="font-mono text-[11px] font-medium text-fg-muted uppercase tracking-wider block mb-1">
             Jumlah Nominal (IDR)
           </label>
-          <div className="flex items-center justify-center gap-1">
-            <span className="text-xl font-bold text-slate-400">Rp</span>
+          <div className="flex items-center justify-center gap-1.5">
+            <span className="text-lg font-bold text-fg-muted">Rp</span>
             <input
               type="text"
               inputMode="numeric"
@@ -236,25 +235,27 @@ function TransactionModalForm({
               placeholder="0"
               value={rawAmount ? formatIDR(currentNumericAmount, false) : ''}
               onChange={(e) => setRawAmount(e.target.value)}
-              className="w-full text-center text-3xl font-extrabold text-white bg-transparent border-none outline-none tracking-tight placeholder-slate-600 focus:ring-0"
+              className="w-full text-center text-3xl font-bold text-fg bg-transparent border-none outline-none tracking-tight tabular-nums placeholder:text-fg-muted/50 focus:ring-0"
             />
           </div>
 
           {isBalanceWarning && (
-            <div className="mt-2 text-[11px] text-amber-400 flex items-center justify-center gap-1">
-              <AlertTriangle className="w-3.5 h-3.5" />
-              <span>Nominal melebihi sisa saldo dompet ({formatIDR(availableBalance)})</span>
+            <div className="mt-2 text-[11px] text-fg-secondary flex items-center justify-center gap-1.5 font-medium">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="tabular-nums">
+                Nominal melebihi sisa saldo dompet ({formatIDR(availableBalance)})
+              </span>
             </div>
           )}
 
           {/* Quick Amount Chips */}
-          <div className="flex items-center justify-center gap-1.5 mt-3 pt-3 border-t border-slate-700/40 overflow-x-auto no-scrollbar">
+          <div className="flex items-center justify-center gap-1.5 mt-3 pt-3 border-t border-line overflow-x-auto no-scrollbar">
             {[20000, 50000, 100000, 200000, 500000].map((quick) => (
               <button
                 key={quick}
                 type="button"
                 onClick={() => handleQuickAmount(quick)}
-                className="px-2.5 py-1 text-[11px] font-medium rounded-md bg-slate-700/60 hover:bg-slate-700 text-slate-300 transition-colors shrink-0"
+                className="min-h-8 px-3 text-[11px] font-medium rounded-lg bg-elevated hover:border-line-strong border border-line text-fg-secondary hover:text-fg transition-colors shrink-0 tabular-nums cursor-pointer"
               >
                 +{quick >= 1000000 ? `${quick / 1000000}jt` : `${quick / 1000}rb`}
               </button>
@@ -266,19 +267,19 @@ function TransactionModalForm({
         {type !== 'transfer' && (
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold text-slate-300">
+              <label className="text-xs font-semibold text-fg-secondary">
                 Kategori
               </label>
               <button
                 type="button"
                 onClick={() => setIsCategoryManagerOpen(true)}
-                className="flex items-center gap-1 text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
+                className="flex items-center gap-1 text-xs font-semibold text-fg-secondary hover:text-fg transition-colors cursor-pointer py-1"
               >
-                <Settings2 className="w-3.5 h-3.5" />
+                <Settings2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 <span>Kelola</span>
               </button>
             </div>
-            <div className="grid grid-cols-4 gap-2 max-h-36 overflow-y-auto no-scrollbar p-1">
+            <div className="grid grid-cols-4 gap-2 max-h-40 overflow-y-auto no-scrollbar p-0.5">
               {availableCategories.map((cat) => {
                 const isSelected = effectiveCategoryId === cat.id;
                 return (
@@ -286,14 +287,14 @@ function TransactionModalForm({
                     key={cat.id}
                     type="button"
                     onClick={() => setSelectedCategoryId(cat.id)}
-                    className={`flex flex-col items-center justify-center p-2.5 rounded-xl border text-center transition-all ${
+                    className={`flex flex-col items-center justify-center p-2.5 min-h-[68px] rounded-xl border text-center transition-colors duration-150 cursor-pointer ${
                       isSelected
-                        ? 'border-emerald-500 bg-emerald-500/15 text-white ring-1 ring-emerald-500'
-                        : 'border-slate-800 bg-slate-800/40 text-slate-300 hover:bg-slate-800'
+                        ? 'border-primary bg-primary text-primary-fg'
+                        : 'border-line bg-canvas text-fg-secondary hover:bg-elevated hover:text-fg'
                     }`}
                   >
-                    <span className="text-xl mb-1">{cat.icon}</span>
-                    <span className="text-[10px] font-medium truncate w-full">
+                    <CategoryIcon icon={cat.icon} categoryId={cat.id} type={cat.type} className="w-5 h-5 mb-1.5" />
+                    <span className="text-[11px] font-medium truncate w-full">
                       {cat.name}
                     </span>
                   </button>
@@ -305,15 +306,15 @@ function TransactionModalForm({
 
         {/* Dompet / Transfer */}
         {type === 'transfer' ? (
-          <div className="space-y-3 bg-slate-800/40 p-3 rounded-xl border border-slate-700/50">
+          <div className="space-y-3 bg-canvas p-3.5 rounded-xl border border-line">
             <div>
-              <label className="text-[11px] font-medium text-slate-400 block mb-1">
+              <label className="text-[11px] font-semibold text-fg-muted block mb-1.5">
                 Dari Akun / Dompet Asal
               </label>
               <select
                 value={selectedAccountId}
                 onChange={(e) => setSelectedAccountId(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                className="w-full min-h-11 bg-surface border border-line rounded-xl px-3 py-2 text-xs text-fg focus:outline-none focus:border-line-strong"
               >
                 {accounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
@@ -323,18 +324,18 @@ function TransactionModalForm({
               </select>
             </div>
 
-            <div className="flex justify-center text-slate-500">
-              <ArrowRight className="w-4 h-4" />
+            <div className="flex justify-center text-fg-muted">
+              <ArrowRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             </div>
 
             <div>
-              <label className="text-[11px] font-medium text-slate-400 block mb-1">
+              <label className="text-[11px] font-semibold text-fg-muted block mb-1.5">
                 Ke Akun / Dompet Tujuan
               </label>
               <select
                 value={selectedToAccountId}
                 onChange={(e) => setSelectedToAccountId(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                className="w-full min-h-11 bg-surface border border-line rounded-xl px-3 py-2 text-xs text-fg focus:outline-none focus:border-line-strong"
               >
                 {accounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
@@ -346,7 +347,7 @@ function TransactionModalForm({
           </div>
         ) : (
           <div>
-            <label className="text-xs font-semibold text-slate-300 block mb-2">
+            <label className="text-xs font-semibold text-fg-secondary block mb-2">
               Pilih Dompet / Rekening
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -357,19 +358,23 @@ function TransactionModalForm({
                     key={acc.id}
                     type="button"
                     onClick={() => setSelectedAccountId(acc.id)}
-                    className={`flex items-center justify-between p-2.5 rounded-xl border text-left transition-all ${
+                    className={`flex items-center justify-between p-3 min-h-12 rounded-xl border text-left transition-colors duration-150 cursor-pointer ${
                       isSelected
-                        ? 'border-emerald-500 bg-emerald-500/10 text-white'
-                        : 'border-slate-800 bg-slate-800/40 text-slate-300 hover:bg-slate-800'
+                        ? 'border-primary bg-primary text-primary-fg'
+                        : 'border-line bg-canvas text-fg hover:bg-elevated'
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white truncate">{acc.name}</p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-xs font-semibold truncate">{acc.name}</p>
+                      <p
+                        className={`text-[11px] tabular-nums ${
+                          isSelected ? 'text-primary-fg/80' : 'text-fg-muted'
+                        }`}
+                      >
                         {formatIDR(acc.currentBalance ?? acc.initialBalance)}
                       </p>
                     </div>
-                    {isSelected && <Check className="w-4 h-4 text-emerald-400 shrink-0" />}
+                    {isSelected && <Check className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />}
                   </button>
                 );
               })}
@@ -378,20 +383,20 @@ function TransactionModalForm({
         )}
 
         {/* Tanggal & Catatan */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="text-[11px] font-medium text-slate-400 flex items-center gap-1 mb-1">
-              <Calendar className="w-3.5 h-3.5" /> Tanggal
+            <label className="text-[11px] font-semibold text-fg-muted flex items-center gap-1 mb-1.5">
+              <Calendar className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" /> Tanggal
             </label>
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+              className="w-full min-h-11 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg focus:outline-none focus:border-line-strong"
             />
           </div>
           <div>
-            <label className="text-[11px] font-medium text-slate-400 block mb-1">
+            <label className="text-[11px] font-semibold text-fg-muted block mb-1.5">
               Catatan (Opsional)
             </label>
             <input
@@ -399,7 +404,7 @@ function TransactionModalForm({
               placeholder="Cth: Makan siang kantor"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 placeholder-slate-500"
+              className="w-full min-h-11 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg focus:outline-none focus:border-line-strong placeholder:text-fg-muted"
             />
           </div>
         </div>
@@ -408,13 +413,13 @@ function TransactionModalForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+          className="w-full min-h-12 px-4 rounded-xl bg-primary hover:bg-primary-hover text-primary-fg font-semibold text-sm transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
         >
           {isSubmitting ? (
             <span>Memproses...</span>
           ) : (
             <>
-              <Check className="w-4 h-4 stroke-[3]" />
+              <Check className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
               <span>{isEditing ? 'Perbarui Transaksi' : 'Simpan Transaksi'}</span>
             </>
           )}
@@ -435,11 +440,10 @@ export function TransactionModal({ isOpen, onClose, initialType = 'expense' }: T
 
   if (!isOpen) return null;
 
-  // Render form dengan key unik agar state tereset otomatis tanpa useEffect cascading
   const modalKey = editingTransaction ? `edit-${editingTransaction.id}` : `new-${initialType}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[var(--scrim)] backdrop-blur-xs">
       <TransactionModalForm
         key={modalKey}
         onClose={onClose}

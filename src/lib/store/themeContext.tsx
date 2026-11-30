@@ -11,12 +11,12 @@ interface ThemeContextType {
 }
 
 function getStoredTheme(): Theme {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
   try {
     const saved = localStorage.getItem('pk_theme') as Theme | null;
-    return saved === 'light' || saved === 'dark' ? saved : 'dark';
+    return saved === 'light' || saved === 'dark' ? saved : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 
@@ -30,15 +30,18 @@ function applyThemeToDocument(t: Theme) {
     root.classList.remove('dark');
     root.classList.add('light');
   }
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', t === 'dark' ? '#1d2433' : '#eff6ee');
+  }
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // Lazy State Initializer sinkron murni
   const [theme, setThemeState] = useState<Theme>(getStoredTheme);
 
-  // Effect HANYA untuk sinkronisasi class ke DOM external system
   useEffect(() => {
     applyThemeToDocument(theme);
   }, [theme]);

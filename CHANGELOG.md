@@ -23,6 +23,12 @@ DompetKu menggunakan standar **Semantic Versioning (`XX.YY.ZZ`)**, di mana setia
 
 ## Riwayat Versi
 
+## [1.1.0] - 2026-12-01 — Minor Update
+- Perombakan menyeluruh antarmuka (UI/UX) mengikuti konvensi `ui-ux-pro-max` dengan sistem **3 warna editorial (`#273043`, `#9197ae`, `#eff6ee`)** dan dukungan penuh **Light Mode** & **Dark Mode** (`design-system/MASTER.md`).
+- Penggantian seluruh ikon kategori berbasis emoji dengan ikon vektor `lucide-react` yang konsisten melalui `CategoryIcon` (tetap kompatibel dengan data kategori/emoji lama).
+- Pembaruan tipografi menggunakan `Inter` dan `JetBrains Mono` dengan `tabular-nums` untuk seluruh nominal Rupiah, peningkatan target sentuh (`40–44px`), serta dukungan `prefers-reduced-motion`.
+- Penyesuaian seluruh halaman (`Beranda`, `Riwayat`, `Struk`, `Dompet`, `Masuk`, `Daftar`) dan seluruh modal tanpa menghilangkan fungsi aplikasi.
+
 ## [1.0.0] - 2026-11-30 — Major Update
 - Standarisasi **Semantic Versioning (`XX.YY.ZZ`)** yang terpusat di `package.json` dan tersinkronisasi otomatis ke Android `versionName`, `versionCode`, serta GitHub Release tag (`v1.0.0`).
 - Penambahan fitur **In-App Self-Update Android** (`AppUpdaterPlugin` + pop-up `AppUpdateModal`) sehingga pengguna dapat mengunduh dan memasang pembaruan APK langsung dari aplikasi tanpa membuka GitHub secara manual.

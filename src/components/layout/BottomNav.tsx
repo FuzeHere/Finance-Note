@@ -10,64 +10,60 @@ export function BottomNav() {
   const pathname = usePathname();
   const { openAddModal } = useFinance();
 
+  const navLinkClass = (active: boolean) =>
+    `flex flex-col items-center justify-center flex-1 min-h-12 py-1.5 rounded-xl transition-colors duration-150 ${
+      active ? 'text-fg font-semibold' : 'text-fg-muted hover:text-fg'
+    }`;
+
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 safe-area-bottom">
-      <div className="max-w-md mx-auto px-4 h-16 flex items-center justify-between relative">
-        {/* Nav item 1: Beranda */}
-        <Link
-          href="/"
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-            pathname === '/' ? 'text-emerald-400 font-semibold' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Home className="w-5 h-5 mb-1" />
+    <nav
+      aria-label="Navigasi utama"
+      className="fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-t border-line safe-area-bottom"
+    >
+      <div className="max-w-md mx-auto px-3 h-16 flex items-center justify-between gap-1">
+        <Link href="/" className={navLinkClass(pathname === '/')}>
+          <Home className="w-5 h-5 mb-0.5" strokeWidth={pathname === '/' ? 2.25 : 1.75} aria-hidden="true" />
           <span className="text-[11px]">Beranda</span>
         </Link>
 
-        {/* Nav item 2: Transaksi */}
-        <Link
-          href="/transactions"
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-            pathname === '/transactions' ? 'text-emerald-400 font-semibold' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <ArrowLeftRight className="w-5 h-5 mb-1" />
+        <Link href="/transactions" className={navLinkClass(pathname === '/transactions')}>
+          <ArrowLeftRight
+            className="w-5 h-5 mb-0.5"
+            strokeWidth={pathname === '/transactions' ? 2.25 : 1.75}
+            aria-hidden="true"
+          />
           <span className="text-[11px]">Riwayat</span>
         </Link>
 
-        {/* Center Floating Action Button: + Catat */}
-        <div className="flex-1 flex justify-center -mt-6">
+        <div className="flex-1 flex justify-center px-1">
           <button
             onClick={() => openAddModal('expense')}
-            className="w-13 h-13 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/30 hover:scale-105 active:scale-95 transition-transform border-4 border-slate-900 cursor-pointer"
+            className="h-11 px-4 rounded-xl bg-primary hover:bg-primary-hover text-primary-fg flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors duration-150 cursor-pointer"
             aria-label="Catat Transaksi Baru"
           >
-            <Plus className="w-6 h-6 stroke-[3]" />
+            <Plus className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
+            <span>Catat</span>
           </button>
         </div>
 
-        {/* Nav item 3: Laporan Struk */}
-        <Link
-          href="/reports"
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-            pathname === '/reports' ? 'text-emerald-400 font-semibold' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Receipt className="w-5 h-5 mb-1" />
+        <Link href="/reports" className={navLinkClass(pathname === '/reports')}>
+          <Receipt
+            className="w-5 h-5 mb-0.5"
+            strokeWidth={pathname === '/reports' ? 2.25 : 1.75}
+            aria-hidden="true"
+          />
           <span className="text-[11px]">Struk</span>
         </Link>
 
-        {/* Nav item 4: Akun/Dompet */}
-        <Link
-          href="/accounts"
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-            pathname === '/accounts' ? 'text-emerald-400 font-semibold' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <CreditCard className="w-5 h-5 mb-1" />
+        <Link href="/accounts" className={navLinkClass(pathname === '/accounts')}>
+          <CreditCard
+            className="w-5 h-5 mb-0.5"
+            strokeWidth={pathname === '/accounts' ? 2.25 : 1.75}
+            aria-hidden="true"
+          />
           <span className="text-[11px]">Dompet</span>
         </Link>
       </div>
-    </div>
+    </nav>
   );
 }

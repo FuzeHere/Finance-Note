@@ -4,6 +4,11 @@ import React, { useState } from 'react';
 import { X, Plus, Pencil, Trash2, Check, AlertCircle } from 'lucide-react';
 import { useFinance } from '../../lib/store/financeContext';
 import { Category } from '../../lib/types';
+import {
+  CategoryIcon,
+  EXPENSE_ICON_OPTIONS,
+  INCOME_ICON_OPTIONS,
+} from '../common/CategoryIcon';
 
 interface CategoryManagerModalProps {
   isOpen: boolean;
@@ -11,23 +16,7 @@ interface CategoryManagerModalProps {
   initialType?: 'income' | 'expense';
 }
 
-const PRESET_COLORS = [
-  '#f97316',
-  '#06b6d4',
-  '#ec4899',
-  '#eab308',
-  '#8b5cf6',
-  '#ef4444',
-  '#3b82f6',
-  '#10b981',
-  '#14b8a6',
-  '#64748b',
-];
-
-const PRESET_EMOJIS: Record<'expense' | 'income', string[]> = {
-  expense: ['🍔', '🛵', '🛍️', '⚡', '🎮', '💊', '📚', '☕', '🏠', '🐾', '✈️', '📦'],
-  income: ['💼', '💻', '🎁', '📈', '💰', '🏆', '🪙', '🧾'],
-};
+const PRESET_COLORS = ['#273043', '#3b465e', '#55607a', '#737b94', '#9197ae'];
 
 function CategoryManagerContent({
   onClose,
@@ -38,20 +27,24 @@ function CategoryManagerContent({
 }) {
   const { categories, transactions, addCategory, updateCategory, deleteCategory } = useFinance();
 
+  const defaultIconForType = (t: 'expense' | 'income') =>
+    t === 'expense' ? EXPENSE_ICON_OPTIONS[0] : INCOME_ICON_OPTIONS[0];
+
   const [activeType, setActiveType] = useState<'expense' | 'income'>(initialType);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [name, setName] = useState('');
-  const [icon, setIcon] = useState(PRESET_EMOJIS[initialType][0]);
-  const [color, setColor] = useState(PRESET_COLORS[0]);
+  const [icon, setIcon] = useState<string>(defaultIconForType(initialType));
+  const [color, setColor] = useState<string>(PRESET_COLORS[0]);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
 
   const filteredCategories = categories.filter((c) => c.type === activeType);
+  const iconOptions = activeType === 'expense' ? EXPENSE_ICON_OPTIONS : INCOME_ICON_OPTIONS;
 
   const resetForm = (nextType: 'expense' | 'income' = activeType) => {
     setEditingCategory(null);
     setName('');
-    setIcon(PRESET_EMOJIS[nextType][0]);
+    setIcon(defaultIconForType(nextType));
     setColor(PRESET_COLORS[0]);
     setErrorMessage('');
   };
@@ -79,7 +72,7 @@ function CategoryManagerContent({
       return;
     }
 
-    const finalIcon = icon.trim() || PRESET_EMOJIS[activeType][0];
+    const finalIcon = icon.trim() || defaultIconForType(activeType);
 
     if (editingCategory) {
       updateCategory({
@@ -114,35 +107,36 @@ function CategoryManagerContent({
 
   return (
     <div
-      className="w-full max-w-md bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl max-h-[90vh] flex flex-col animate-in slide-in-from-bottom duration-200"
+      className="w-full max-w-md bg-surface border-t sm:border border-line rounded-t-2xl sm:rounded-2xl p-5 shadow-xl max-h-[90vh] flex flex-col animate-in slide-in-from-bottom duration-200 text-fg"
       role="dialog"
+      aria-modal="true"
       aria-label="Kelola Kategori"
     >
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-800 shrink-0">
+      <div className="flex items-center justify-between pb-3 border-b border-line shrink-0">
         <div>
-          <h2 className="text-lg font-bold text-white">Kelola Kategori</h2>
-          <p className="text-[11px] text-slate-400">Tambah, ubah, atau hapus kategori transaksi</p>
+          <h2 className="text-base font-bold text-fg">Kelola Kategori</h2>
+          <p className="text-[11px] text-fg-muted">Tambah, ubah, atau hapus kategori transaksi</p>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="p-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+          className="w-9 h-9 rounded-lg text-fg-muted hover:text-fg hover:bg-elevated flex items-center justify-center transition-colors cursor-pointer"
           aria-label="Tutup"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
 
       {/* Tabs Pengeluaran / Pemasukan */}
-      <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-800/80 rounded-xl my-3 border border-slate-700/50 shrink-0">
+      <div className="grid grid-cols-2 gap-1 p-1 bg-elevated rounded-xl my-3 border border-line shrink-0">
         <button
           type="button"
           onClick={() => handleTabChange('expense')}
-          className={`py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+          className={`min-h-10 text-xs font-semibold rounded-lg transition-colors duration-150 cursor-pointer ${
             activeType === 'expense'
-              ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'bg-primary text-primary-fg'
+              : 'text-fg-secondary hover:text-fg'
           }`}
         >
           Pengeluaran
@@ -150,10 +144,10 @@ function CategoryManagerContent({
         <button
           type="button"
           onClick={() => handleTabChange('income')}
-          className={`py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+          className={`min-h-10 text-xs font-semibold rounded-lg transition-colors duration-150 cursor-pointer ${
             activeType === 'income'
-              ? 'bg-emerald-500 text-slate-950 font-bold shadow-md shadow-emerald-500/20'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'bg-primary text-primary-fg'
+              : 'text-fg-secondary hover:text-fg'
           }`}
         >
           Pemasukan
@@ -161,23 +155,26 @@ function CategoryManagerContent({
       </div>
 
       {errorMessage && (
-        <div className="mb-3 p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-center gap-2 text-xs text-rose-300 shrink-0">
-          <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+        <div
+          role="alert"
+          className="mb-3 p-2.5 rounded-xl bg-elevated border border-line-strong flex items-center gap-2 text-xs text-fg shrink-0"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       {/* Form Tambah / Ubah */}
-      <form onSubmit={handleSubmit} className="bg-slate-800/50 border border-slate-700/60 rounded-2xl p-3.5 space-y-3 mb-3 shrink-0">
+      <form onSubmit={handleSubmit} className="bg-canvas border border-line rounded-xl p-3.5 space-y-3 mb-3 shrink-0">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-slate-200">
+          <span className="text-xs font-semibold text-fg">
             {editingCategory ? `Ubah: ${editingCategory.name}` : 'Tambah Kategori Baru'}
           </span>
           {editingCategory && (
             <button
               type="button"
               onClick={() => resetForm(activeType)}
-              className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+              className="text-[11px] font-medium text-fg-muted hover:text-fg cursor-pointer"
             >
               Batal ubah
             </button>
@@ -185,14 +182,12 @@ function CategoryManagerContent({
         </div>
 
         <div className="flex gap-2">
-          <input
-            type="text"
-            maxLength={4}
-            value={icon}
-            onChange={(e) => setIcon(e.target.value)}
-            aria-label="Ikon Emoji"
-            className="w-12 bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-center text-lg focus:outline-none focus:border-emerald-500"
-          />
+          <div
+            className="w-11 h-11 rounded-xl bg-surface border border-line flex items-center justify-center shrink-0 text-fg"
+            aria-label="Pratinjau ikon"
+          >
+            <CategoryIcon icon={icon} type={activeType} className="w-5 h-5" />
+          </div>
           <input
             type="text"
             value={name}
@@ -202,46 +197,53 @@ function CategoryManagerContent({
             }}
             placeholder="Nama kategori (mis: Kopi & Snack)"
             maxLength={32}
-            className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+            className="flex-1 min-h-11 bg-surface border border-line rounded-xl px-3 py-2 text-xs text-fg placeholder:text-fg-muted focus:outline-none focus:border-line-strong"
           />
           <button
             type="submit"
-            className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+            className="min-h-11 px-3.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-fg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
           >
-            {editingCategory ? <Check className="w-4 h-4 stroke-[2.5]" /> : <Plus className="w-4 h-4 stroke-[2.5]" />}
+            {editingCategory ? (
+              <Check className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
+            ) : (
+              <Plus className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
+            )}
             <span>{editingCategory ? 'Simpan' : 'Tambah'}</span>
           </button>
         </div>
 
-        {/* Pilihan Emoji Cepat */}
-        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
-          {PRESET_EMOJIS[activeType].map((emoji) => (
+        {/* Pilihan Ikon Vektor */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          {iconOptions.map((opt) => (
             <button
-              key={emoji}
+              key={opt}
               type="button"
-              onClick={() => setIcon(emoji)}
-              className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0 transition-colors cursor-pointer ${
-                icon === emoji ? 'bg-emerald-500/20 ring-1 ring-emerald-500' : 'bg-slate-900/70 hover:bg-slate-800'
+              onClick={() => setIcon(opt)}
+              aria-label={`Pilih ikon ${opt}`}
+              className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border transition-colors cursor-pointer ${
+                icon === opt
+                  ? 'bg-primary text-primary-fg border-primary'
+                  : 'bg-surface border-line text-fg-secondary hover:bg-elevated hover:text-fg'
               }`}
             >
-              {emoji}
+              <CategoryIcon icon={opt} type={activeType} className="w-4 h-4" />
             </button>
           ))}
         </div>
 
-        {/* Pilihan Warna */}
-        <div className="flex items-center gap-1.5">
-          <span className="text-[11px] text-slate-400 mr-1">Warna:</span>
+        {/* Pilihan Tone */}
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-medium text-fg-muted">Nuansa:</span>
           {PRESET_COLORS.map((swatch) => (
             <button
               key={swatch}
               type="button"
               onClick={() => setColor(swatch)}
-              className={`w-5 h-5 rounded-full transition-transform cursor-pointer ${
-                color === swatch ? 'scale-125 ring-2 ring-white' : 'opacity-75 hover:opacity-100'
+              className={`w-6 h-6 rounded-full border border-line transition-opacity cursor-pointer ${
+                color === swatch ? 'ring-2 ring-fg ring-offset-2 ring-offset-canvas opacity-100' : 'opacity-70 hover:opacity-100'
               }`}
               style={{ backgroundColor: swatch }}
-              aria-label={`Pilih warna ${swatch}`}
+              aria-label={`Pilih nuansa ${swatch}`}
             />
           ))}
         </div>
@@ -259,26 +261,17 @@ function CategoryManagerContent({
               key={cat.id}
               className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${
                 editingCategory?.id === cat.id
-                  ? 'bg-emerald-500/10 border-emerald-500/40'
-                  : 'bg-slate-800/40 border-slate-800 hover:bg-slate-800/70'
+                  ? 'bg-elevated border-line-strong'
+                  : 'bg-canvas border-line hover:bg-elevated/60'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div
-                  className="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 border border-white/10"
-                  style={{ backgroundColor: `${cat.color}22` }}
-                >
-                  {cat.icon}
+                <div className="w-9 h-9 rounded-xl bg-surface border border-line flex items-center justify-center shrink-0 text-fg">
+                  <CategoryIcon icon={cat.icon} categoryId={cat.id} type={cat.type} className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: cat.color }}
-                    />
-                    <p className="text-xs font-bold text-white truncate">{cat.name}</p>
-                  </div>
-                  <p className="text-[10px] text-slate-400">
+                  <p className="text-xs font-semibold text-fg truncate">{cat.name}</p>
+                  <p className="text-[11px] text-fg-muted tabular-nums">
                     {usageCount > 0 ? `Dipakai di ${usageCount} transaksi` : 'Belum ada transaksi'}
                   </p>
                 </div>
@@ -290,14 +283,14 @@ function CategoryManagerContent({
                     <button
                       type="button"
                       onClick={() => handleDelete(cat.id)}
-                      className="px-2 py-1 rounded-lg bg-rose-500 text-white text-[11px] font-bold cursor-pointer"
+                      className="min-h-8 px-2.5 rounded-lg bg-primary text-primary-fg text-[11px] font-semibold cursor-pointer"
                     >
                       Hapus
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(null)}
-                      className="px-2 py-1 rounded-lg bg-slate-700 text-slate-300 text-[11px] font-semibold cursor-pointer"
+                      className="min-h-8 px-2.5 rounded-lg bg-elevated text-fg text-[11px] font-medium cursor-pointer"
                     >
                       Batal
                     </button>
@@ -307,21 +300,21 @@ function CategoryManagerContent({
                     <button
                       type="button"
                       onClick={() => handleStartEdit(cat)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-700/60 transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-lg flex items-center justify-center text-fg-muted hover:text-fg hover:bg-elevated transition-colors cursor-pointer"
                       aria-label={`Ubah kategori ${cat.name}`}
                       title="Ubah"
                     >
-                      <Pencil className="w-3.5 h-3.5" />
+                      <Pencil className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                     </button>
                     {canDelete && (
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(cat.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-700/60 transition-colors cursor-pointer"
+                        className="w-9 h-9 rounded-lg flex items-center justify-center text-fg-muted hover:text-fg hover:bg-elevated transition-colors cursor-pointer"
                         aria-label={`Hapus kategori ${cat.name}`}
                         title="Hapus"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                       </button>
                     )}
                   </>
@@ -339,7 +332,7 @@ export function CategoryManagerModal({ isOpen, onClose, initialType = 'expense' 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-xs animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[var(--scrim)] backdrop-blur-xs animate-in fade-in duration-150">
       <CategoryManagerContent key={initialType} onClose={onClose} initialType={initialType} />
     </div>
   );

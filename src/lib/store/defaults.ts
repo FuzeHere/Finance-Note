@@ -6,7 +6,7 @@ export const DEFAULT_ACCOUNTS: Account[] = [
     name: 'Uang Tunai (Cash)',
     type: 'cash',
     initialBalance: 450000,
-    color: '#10b981', // Emerald
+    color: '#273043',
     icon: 'Banknote',
     createdAt: new Date().toISOString(),
   },
@@ -15,7 +15,7 @@ export const DEFAULT_ACCOUNTS: Account[] = [
     name: 'BCA',
     type: 'bank',
     initialBalance: 3250000,
-    color: '#2563eb', // Blue
+    color: '#5b647a',
     icon: 'Building2',
     createdAt: new Date().toISOString(),
   },
@@ -24,7 +24,7 @@ export const DEFAULT_ACCOUNTS: Account[] = [
     name: 'DANA',
     type: 'ewallet',
     initialBalance: 350000,
-    color: '#0284c7', // Sky
+    color: '#9197ae',
     icon: 'Smartphone',
     createdAt: new Date().toISOString(),
   },
@@ -33,7 +33,7 @@ export const DEFAULT_ACCOUNTS: Account[] = [
     name: 'GoPay',
     type: 'ewallet',
     initialBalance: 185000,
-    color: '#059669', // Teal
+    color: '#273043',
     icon: 'Wallet',
     createdAt: new Date().toISOString(),
   },
@@ -41,21 +41,21 @@ export const DEFAULT_ACCOUNTS: Account[] = [
 
 export const DEFAULT_CATEGORIES: Category[] = [
   // Expense
-  { id: 'cat-makan', name: 'Makanan & Minuman', type: 'expense', icon: '🍔', color: '#f97316', isDefault: true },
-  { id: 'cat-transport', name: 'Transportasi', type: 'expense', icon: '🛵', color: '#06b6d4', isDefault: true },
-  { id: 'cat-belanja', name: 'Belanja & Groceries', type: 'expense', icon: '🛍️', color: '#ec4899', isDefault: true },
-  { id: 'cat-tagihan', name: 'Tagihan & Utilitas', type: 'expense', icon: '⚡', color: '#eab308', isDefault: true },
-  { id: 'cat-hiburan', name: 'Hiburan & Hobi', type: 'expense', icon: '🎮', color: '#8b5cf6', isDefault: true },
-  { id: 'cat-kesehatan', name: 'Kesehatan & Obat', type: 'expense', icon: '💊', color: '#ef4444', isDefault: true },
-  { id: 'cat-pendidikan', name: 'Edukasi & Buku', type: 'expense', icon: '📚', color: '#3b82f6', isDefault: true },
-  { id: 'cat-lain-keluar', name: 'Pengeluaran Lain', type: 'expense', icon: '📦', color: '#64748b', isDefault: true },
+  { id: 'cat-makan', name: 'Makanan & Minuman', type: 'expense', icon: 'utensils', color: '#273043', isDefault: true },
+  { id: 'cat-transport', name: 'Transportasi', type: 'expense', icon: 'car', color: '#5b647a', isDefault: true },
+  { id: 'cat-belanja', name: 'Belanja & Groceries', type: 'expense', icon: 'shopping-bag', color: '#9197ae', isDefault: true },
+  { id: 'cat-tagihan', name: 'Tagihan & Utilitas', type: 'expense', icon: 'zap', color: '#273043', isDefault: true },
+  { id: 'cat-hiburan', name: 'Hiburan & Hobi', type: 'expense', icon: 'gamepad', color: '#5b647a', isDefault: true },
+  { id: 'cat-kesehatan', name: 'Kesehatan & Obat', type: 'expense', icon: 'heart-pulse', color: '#9197ae', isDefault: true },
+  { id: 'cat-pendidikan', name: 'Edukasi & Buku', type: 'expense', icon: 'book-open', color: '#273043', isDefault: true },
+  { id: 'cat-lain-keluar', name: 'Pengeluaran Lain', type: 'expense', icon: 'package', color: '#9197ae', isDefault: true },
 
   // Income
-  { id: 'cat-gaji', name: 'Gaji Pokok', type: 'income', icon: '💼', color: '#10b981', isDefault: true },
-  { id: 'cat-freelance', name: 'Freelance & Side Job', type: 'income', icon: '💻', color: '#059669', isDefault: true },
-  { id: 'cat-bonus', name: 'Bonus & THR', type: 'income', icon: '🎁', color: '#14b8a6', isDefault: true },
-  { id: 'cat-investasi', name: 'Dividen & Investasi', type: 'income', icon: '📈', color: '#6366f1', isDefault: true },
-  { id: 'cat-lain-masuk', name: 'Pemasukan Lain', type: 'income', icon: '💰', color: '#84cc16', isDefault: true },
+  { id: 'cat-gaji', name: 'Gaji Pokok', type: 'income', icon: 'briefcase', color: '#273043', isDefault: true },
+  { id: 'cat-freelance', name: 'Freelance & Side Job', type: 'income', icon: 'laptop', color: '#5b647a', isDefault: true },
+  { id: 'cat-bonus', name: 'Bonus & THR', type: 'income', icon: 'gift', color: '#9197ae', isDefault: true },
+  { id: 'cat-investasi', name: 'Dividen & Investasi', type: 'income', icon: 'trending-up', color: '#273043', isDefault: true },
+  { id: 'cat-lain-masuk', name: 'Pemasukan Lain', type: 'income', icon: 'wallet', color: '#5b647a', isDefault: true },
 ];
 
 /**

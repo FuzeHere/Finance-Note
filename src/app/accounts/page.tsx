@@ -48,13 +48,13 @@ export default function AccountsPage() {
   const getAccountIcon = (type: AccountType) => {
     switch (type) {
       case 'bank':
-        return <Building2 className="w-5 h-5 text-blue-400" />;
+        return <Building2 className="w-5 h-5 text-fg" strokeWidth={1.75} aria-hidden="true" />;
       case 'ewallet':
-        return <Smartphone className="w-5 h-5 text-sky-400" />;
+        return <Smartphone className="w-5 h-5 text-fg" strokeWidth={1.75} aria-hidden="true" />;
       case 'cash':
-        return <Banknote className="w-5 h-5 text-emerald-400" />;
+        return <Banknote className="w-5 h-5 text-fg" strokeWidth={1.75} aria-hidden="true" />;
       default:
-        return <Wallet className="w-5 h-5 text-purple-400" />;
+        return <Wallet className="w-5 h-5 text-fg" strokeWidth={1.75} aria-hidden="true" />;
     }
   };
 
@@ -71,7 +71,7 @@ export default function AccountsPage() {
       name: newAccName.trim(),
       type: newAccType,
       initialBalance: parseIDRInput(rawInitialBalance),
-      color: '#3b82f6',
+      color: '#273043',
     });
 
     setNewAccName('');
@@ -120,8 +120,10 @@ export default function AccountsPage() {
 
   if (!isLoaded) {
     return (
-      <div className="flex-1 flex items-center justify-center min-h-[60vh]">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-emerald-500" />
+      <div className="w-full max-w-md mx-auto px-4 py-4 pb-24 space-y-4">
+        <div className="h-24 rounded-2xl bg-surface animate-pulse border border-line" />
+        <div className="h-20 rounded-xl bg-surface animate-pulse border border-line" />
+        <div className="h-20 rounded-xl bg-surface animate-pulse border border-line" />
       </div>
     );
   }
@@ -130,90 +132,93 @@ export default function AccountsPage() {
     <div className="w-full max-w-md mx-auto px-4 py-4 pb-24 space-y-4">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-16 left-4 right-4 z-50 max-w-md mx-auto bg-emerald-500 text-slate-950 px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 shadow-lg shadow-emerald-500/20 animate-in fade-in slide-in-from-top-2">
-          <Check className="w-4 h-4 stroke-[3]" />
+        <div
+          role="status"
+          className="fixed top-16 left-4 right-4 z-50 max-w-md mx-auto bg-hero text-hero-fg border border-line px-4 py-3 rounded-xl font-semibold text-xs flex items-center gap-2 shadow-lg animate-in fade-in slide-in-from-top-2"
+        >
+          <Check className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Header Halaman */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl font-black text-white tracking-tight">
-            Dompet & Rekening
+          <h1 className="text-xl font-bold text-fg tracking-tight">
+            Dompet &amp; Rekening
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-fg-muted">
             Kelola sumber dana, bank, dan e-wallet
           </p>
         </div>
 
         <button
           onClick={() => setIsAddAccountModalOpen(true)}
-          className="flex items-center gap-1 py-1.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-all shadow-md shadow-emerald-500/20 cursor-pointer"
+          className="flex items-center gap-1.5 min-h-10 px-3.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-fg text-xs font-semibold transition-colors duration-150 cursor-pointer"
         >
-          <Plus className="w-3.5 h-3.5 stroke-[3]" />
+          <Plus className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
           <span>Tambah</span>
         </button>
       </div>
 
       {/* Total Kekayaan Agregat */}
-      <div className="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex items-center justify-between">
-        <div>
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+      <div className="bg-hero text-hero-fg border border-line rounded-2xl p-5 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <span className="font-mono text-[11px] font-medium text-hero-muted uppercase tracking-widest">
             Total Sisa Saldo
           </span>
-          <p className="text-2xl font-black text-white tracking-tight mt-0.5">
+          <p className="text-2xl font-bold text-hero-fg tracking-tight tabular-nums mt-1">
             {formatIDR(totalBalance)}
           </p>
         </div>
 
         <button
           onClick={() => openAddModal('transfer')}
-          className="flex items-center gap-1.5 py-2 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-400 text-xs font-bold border border-sky-500/30 transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 min-h-10 px-3.5 rounded-xl bg-hero-fg text-hero hover:opacity-90 text-xs font-semibold transition-opacity duration-150 cursor-pointer shrink-0"
         >
-          <ArrowRightLeft className="w-3.5 h-3.5" />
+          <ArrowRightLeft className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
           <span>Transfer Kas</span>
         </button>
       </div>
 
       {/* List Akun */}
-      <div className="space-y-2.5">
+      <div className="bg-surface border border-line rounded-2xl divide-y divide-line overflow-hidden">
         {accounts.map((acc) => {
           const hasLinked = hasLinkedTransactions(acc.id);
 
           return (
             <div
               key={acc.id}
-              className="bg-slate-800/60 border border-slate-700/50 p-4 rounded-2xl flex items-center justify-between"
+              className="p-4 flex items-center justify-between gap-2"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-11 h-11 rounded-xl bg-slate-900 border border-slate-700/60 flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-elevated border border-line flex items-center justify-center shrink-0">
                   {getAccountIcon(acc.type)}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-white truncate">{acc.name}</p>
-                  <p className="text-[11px] text-slate-400 uppercase font-medium">
-                    Tipe: {acc.type} • Saldo Awal: {formatIDR(acc.initialBalance)}
+                  <p className="text-sm font-semibold text-fg truncate">{acc.name}</p>
+                  <p className="font-mono text-[11px] text-fg-muted uppercase mt-0.5 truncate tabular-nums">
+                    {acc.type} • Awal: {formatIDR(acc.initialBalance)}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0 pl-2">
+              <div className="flex items-center gap-1.5 shrink-0 pl-2">
                 <div className="text-right">
-                  <p className="text-sm font-extrabold text-white">
+                  <p className="text-sm font-bold text-fg tabular-nums">
                     {formatIDR(acc.currentBalance ?? acc.initialBalance)}
                   </p>
-                  <span className="text-[10px] text-emerald-400 font-semibold">Aktif</span>
+                  <span className="font-mono text-[10px] text-fg-muted uppercase">Aktif</span>
                 </div>
 
-                {/* Tombol Hapus Akun dengan Konfirmasi */}
                 {accounts.length > 1 && (
                   <button
                     onClick={() => setAccountToDeleteId(acc.id)}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-700/60 transition-colors cursor-pointer"
+                    className="w-9 h-9 rounded-lg flex items-center justify-center text-fg-muted hover:text-fg hover:bg-elevated transition-colors duration-150 cursor-pointer"
                     title={hasLinked ? 'Akun memiliki riwayat transaksi' : 'Hapus Akun'}
+                    aria-label={`Hapus akun ${acc.name}`}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -223,43 +228,44 @@ export default function AccountsPage() {
       </div>
 
       {/* Kelola Kategori Transaksi */}
-      <div className="bg-slate-800/60 border border-slate-700/50 p-4 rounded-2xl flex items-center justify-between">
+      <div className="bg-surface border border-line p-4 rounded-2xl flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-xl bg-slate-900 border border-slate-700/60 flex items-center justify-center shrink-0">
-            <Tags className="w-5 h-5 text-emerald-400" />
+          <div className="w-11 h-11 rounded-xl bg-elevated border border-line flex items-center justify-center shrink-0">
+            <Tags className="w-5 h-5 text-fg" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-bold text-white">Kategori Transaksi</p>
-            <p className="text-[11px] text-slate-400">
-              {categories.filter((c) => c.type === 'expense').length} Pengeluaran • {categories.filter((c) => c.type === 'income').length} Pemasukan
+            <p className="text-sm font-semibold text-fg">Kategori Transaksi</p>
+            <p className="text-[11px] text-fg-muted tabular-nums mt-0.5">
+              {categories.filter((c) => c.type === 'expense').length} Pengeluaran •{' '}
+              {categories.filter((c) => c.type === 'income').length} Pemasukan
             </p>
           </div>
         </div>
         <button
           onClick={() => setIsCategoryManagerOpen(true)}
-          className="py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-xs font-bold border border-emerald-500/30 transition-colors cursor-pointer shrink-0"
+          className="min-h-10 px-3.5 rounded-xl bg-elevated hover:border-line-strong text-fg text-xs font-semibold border border-line transition-colors duration-150 cursor-pointer shrink-0"
         >
           Kelola
         </button>
       </div>
 
-      {/* Manajemen Cadangan Data (Backup / Restore / Reset) */}
-      <div className="mt-8 pt-4 border-t border-slate-800">
-        <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">
-          Cadangan & Pemulihan Data
+      {/* Manajemen Cadangan Data */}
+      <div className="pt-4 border-t border-line space-y-2.5">
+        <h3 className="font-mono text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-0.5">
+          Cadangan &amp; Pemulihan Data
         </h3>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <button
             onClick={handleExportBackup}
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-colors cursor-pointer"
+            className="flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl bg-surface hover:bg-elevated text-fg text-xs font-semibold border border-line transition-colors duration-150 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-emerald-400" />
+            <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             <span>Ekspor Cadangan</span>
           </button>
 
-          <label className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-colors cursor-pointer">
-            <Upload className="w-3.5 h-3.5 text-sky-400" />
+          <label className="flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl bg-surface hover:bg-elevated text-fg text-xs font-semibold border border-line transition-colors duration-150 cursor-pointer">
+            <Upload className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
             <span>Impor Cadangan</span>
             <input
               type="file"
@@ -272,30 +278,36 @@ export default function AccountsPage() {
 
         <button
           onClick={openResetModal}
-          className="w-full mt-2 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-900/60 hover:bg-slate-900 text-slate-400 hover:text-rose-400 text-xs font-semibold border border-slate-800 transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-1.5 min-h-11 px-3 rounded-xl bg-surface hover:bg-elevated text-fg-secondary hover:text-fg text-xs font-semibold border border-line transition-colors duration-150 cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
           <span>Opsi Reset Semua Data</span>
         </button>
       </div>
 
       {/* Modal Tambah Akun Baru */}
       {isAddAccountModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-              <h3 className="text-base font-bold text-white">Tambah Akun Baru</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--scrim)] backdrop-blur-xs">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Tambah Akun Baru"
+            className="bg-surface border border-line rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-xl animate-in zoom-in-95 duration-150"
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-line">
+              <h3 className="text-base font-bold text-fg">Tambah Akun Baru</h3>
               <button
                 onClick={() => setIsAddAccountModalOpen(false)}
-                className="text-slate-400 hover:text-white p-1"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-fg-muted hover:text-fg hover:bg-elevated cursor-pointer"
+                aria-label="Tutup modal"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleCreateAccount} className="space-y-3.5">
               <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1">
+                <label className="text-xs font-semibold text-fg-secondary block mb-1.5">
                   Nama Dompet / Rekening
                 </label>
                 <input
@@ -303,19 +315,19 @@ export default function AccountsPage() {
                   placeholder="Cth: Mandiri Utama / OVO"
                   value={newAccName}
                   onChange={(e) => setNewAccName(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                  className="w-full min-h-11 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg placeholder:text-fg-muted focus:outline-none focus:border-line-strong"
                   required
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1">
+                <label className="text-xs font-semibold text-fg-secondary block mb-1.5">
                   Jenis Akun
                 </label>
                 <select
                   value={newAccType}
                   onChange={(e) => setNewAccType(e.target.value as AccountType)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full min-h-11 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg focus:outline-none focus:border-line-strong"
                 >
                   <option value="bank">Rekening Bank (BCA, Mandiri, BRI, dll)</option>
                   <option value="ewallet">E-Wallet (GoPay, DANA, OVO, ShopeePay)</option>
@@ -326,7 +338,7 @@ export default function AccountsPage() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-300 block mb-1">
+                <label className="text-xs font-semibold text-fg-secondary block mb-1.5">
                   Saldo Awal (Rp)
                 </label>
                 <input
@@ -335,14 +347,14 @@ export default function AccountsPage() {
                   placeholder="0"
                   value={rawInitialBalance ? formatIDR(parseIDRInput(rawInitialBalance), false) : ''}
                   onChange={(e) => setRawInitialBalance(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                  className="w-full min-h-11 bg-canvas border border-line rounded-xl px-3 py-2 text-xs text-fg tabular-nums placeholder:text-fg-muted focus:outline-none focus:border-line-strong"
                 />
               </div>
 
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md shadow-emerald-500/20 transition-all cursor-pointer"
+                  className="w-full min-h-11 rounded-xl bg-primary hover:bg-primary-hover text-primary-fg font-semibold text-xs transition-colors duration-150 cursor-pointer"
                 >
                   Simpan Dompet
                 </button>
@@ -359,32 +371,37 @@ export default function AccountsPage() {
 
       {/* Modal Konfirmasi Hapus Akun */}
       {accountToDeleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 max-w-xs w-full text-center space-y-3 shadow-2xl animate-in zoom-in-95 duration-150">
-            <div className="w-10 h-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto">
-              <AlertCircle className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--scrim)] backdrop-blur-xs">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Hapus Dompet"
+            className="bg-surface border border-line rounded-2xl p-5 max-w-xs w-full text-center space-y-3 shadow-xl animate-in zoom-in-95 duration-150"
+          >
+            <div className="w-10 h-10 rounded-full bg-elevated border border-line text-fg flex items-center justify-center mx-auto">
+              <AlertCircle className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <h3 className="text-sm font-bold text-white">Hapus Dompet Ini?</h3>
+            <h3 className="text-sm font-bold text-fg">Hapus Dompet Ini?</h3>
             {hasLinkedTransactions(accountToDeleteId) ? (
-              <p className="text-xs text-rose-300 font-medium">
-                Peringatan: Dompet ini memiliki riwayat transaksi aktif. Anda tidak dapat menghapus dompet yang sedang digunakan untuk menjaga konsistensi keuangan.
+              <p className="text-xs text-fg-secondary font-medium leading-relaxed">
+                Dompet ini memiliki riwayat transaksi aktif. Anda tidak dapat menghapus dompet yang sedang digunakan untuk menjaga konsistensi keuangan.
               </p>
             ) : (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-fg-muted leading-relaxed">
                 Dompet ini tidak memiliki transaksi dan aman untuk dihapus.
               </p>
             )}
             <div className="grid grid-cols-2 gap-2 pt-2">
               <button
                 onClick={() => setAccountToDeleteId(null)}
-                className="py-2 px-3 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+                className="min-h-10 px-3 rounded-xl bg-elevated text-fg hover:opacity-90 text-xs font-semibold transition-opacity cursor-pointer"
               >
                 Batal
               </button>
               <button
                 onClick={() => handleDeleteAccount(accountToDeleteId)}
                 disabled={hasLinkedTransactions(accountToDeleteId)}
-                className="py-2 px-3 rounded-xl bg-rose-500 text-white hover:bg-rose-600 text-xs font-bold transition-colors shadow-md shadow-rose-500/20 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="min-h-10 px-3 rounded-xl bg-primary text-primary-fg hover:bg-primary-hover text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Hapus
               </button>

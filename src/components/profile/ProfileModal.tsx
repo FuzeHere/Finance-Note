@@ -71,56 +71,66 @@ export function ProfileModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 max-w-sm w-full max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl animate-in zoom-in-95 duration-150 text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--scrim)] backdrop-blur-xs">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Akun dan Cloud Sync"
+        className="bg-surface border border-line rounded-2xl p-5 max-w-sm w-full max-h-[90vh] overflow-y-auto space-y-4 shadow-xl animate-in zoom-in-95 duration-150 text-fg"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-              {isCloudActive ? <Cloud className="w-4 h-4 text-sky-400" /> : <User className="w-4 h-4" />}
+        <div className="flex items-center justify-between pb-3 border-b border-line">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-elevated border border-line text-fg flex items-center justify-center">
+              {isCloudActive ? (
+                <Cloud className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <User className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              )}
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Akun & Cloud Sync</h3>
-              <p className="text-[11px] text-slate-400">
+              <h3 className="text-sm font-bold text-fg">Akun &amp; Cloud Sync</h3>
+              <p className="text-[11px] text-fg-muted">
                 {isCloudActive ? 'Akun DompetKu (Cloud Aktif)' : currentUser.isGuest ? 'Mode Tamu (Offline)' : 'Akun Lokal'}
               </p>
             </div>
           </div>
           <button
             onClick={closeProfileModal}
-            className="text-slate-400 hover:text-white p-1 rounded-lg transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-lg text-fg-muted hover:text-fg hover:bg-elevated flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Tutup modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
 
         {/* Profil Aktif Saat Ini */}
-        <div className="bg-slate-800/60 p-3.5 rounded-2xl border border-slate-700/60 space-y-2.5">
-          <div className="flex items-center justify-between">
+        <div className="bg-canvas p-3.5 rounded-xl border border-line space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
               {currentUser.avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={currentUser.avatar}
                   alt={currentUser.name}
-                  className="w-10 h-10 rounded-full border border-slate-700 object-cover shrink-0"
+                  className="w-10 h-10 rounded-full border border-line object-cover shrink-0"
                 />
               ) : (
-                <div className={`w-10 h-10 rounded-full ${isCloudActive ? 'bg-gradient-to-tr from-sky-500 to-indigo-500' : 'bg-gradient-to-tr from-emerald-500 to-teal-400'} text-slate-950 font-black text-sm flex items-center justify-center shrink-0`}>
+                <div className="w-10 h-10 rounded-full bg-primary text-primary-fg font-bold text-sm flex items-center justify-center shrink-0">
                   {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'G'}
                 </div>
               )}
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <p className="text-xs font-bold text-white truncate">{currentUser.name}</p>
+                  <p className="text-xs font-semibold text-fg truncate">{currentUser.name}</p>
                   {isCloudActive && (
-                    <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center gap-1 shrink-0">
-                      <CloudCheck className="w-2.5 h-2.5" />
+                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-elevated text-fg border border-line flex items-center gap-1 shrink-0">
+                      <CloudCheck className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
                       Cloud
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-400 truncate">
+                <p className="text-[11px] text-fg-muted truncate">
                   {currentUser.email || (currentUser.isGuest ? 'Hanya tersimpan di browser ini' : 'Penyimpanan lokal')}
                 </p>
               </div>
@@ -129,37 +139,38 @@ export function ProfileModal() {
             {!currentUser.isGuest && (
               <button
                 onClick={isCloudActive ? logoutFromCloud : logoutToGuest}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-700/60 transition-colors shrink-0 cursor-pointer"
+                className="w-9 h-9 rounded-lg text-fg-muted hover:text-fg hover:bg-elevated flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                 title="Keluar ke Mode Tamu"
+                aria-label="Keluar ke Mode Tamu"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               </button>
             )}
           </div>
 
-          {/* Cloud Sync Status Info for Account Users */}
+          {/* Cloud Sync Status */}
           {isCloudActive && (
-            <div className="pt-2 border-t border-slate-700/50 flex items-center justify-between text-[11px]">
-              <div className="flex items-center gap-1.5 text-slate-400">
+            <div className="pt-2.5 border-t border-line flex items-center justify-between gap-2 text-[11px]">
+              <div className="flex items-center gap-1.5 text-fg-secondary min-w-0">
                 {cloudSyncStatus === 'syncing' ? (
                   <>
-                    <RefreshCw className="w-3 h-3 text-sky-400 animate-spin" />
-                    <span className="text-sky-300">Menyinkronkan data...</span>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="truncate">Menyinkronkan data...</span>
                   </>
                 ) : cloudSyncStatus === 'offline' || hasPendingSync ? (
                   <>
-                    <AlertCircle className="w-3 h-3 text-amber-400" />
-                    <span className="text-amber-300">Menunggu internet untuk upload</span>
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="truncate">Menunggu internet untuk upload</span>
                   </>
                 ) : cloudSyncStatus === 'error' ? (
                   <>
-                    <AlertCircle className="w-3 h-3 text-rose-400" />
-                    <span className="text-rose-400">{cloudSyncMessage || 'Gagal sinkron'}</span>
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="truncate">{cloudSyncMessage || 'Gagal sinkron'}</span>
                   </>
                 ) : (
                   <>
-                    <CloudCheck className="w-3 h-3 text-emerald-400" />
-                    <span>Tersinkron: {formatSyncTime(lastSyncedAt)}</span>
+                    <CloudCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="truncate tabular-nums">Tersinkron: {formatSyncTime(lastSyncedAt)}</span>
                   </>
                 )}
               </div>
@@ -167,9 +178,9 @@ export function ProfileModal() {
               <button
                 onClick={handleManualSync}
                 disabled={isSyncing || cloudSyncStatus === 'syncing'}
-                className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 text-[10px] font-medium transition-colors cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-1 min-h-8 px-2.5 rounded-lg bg-elevated hover:border-line-strong border border-line text-fg text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 shrink-0"
               >
-                <RefreshCw className={`w-2.5 h-2.5 ${isSyncing ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-3 h-3 ${isSyncing ? 'animate-spin' : ''}`} strokeWidth={1.75} aria-hidden="true" />
                 <span>Sync</span>
               </button>
             </div>
@@ -178,22 +189,36 @@ export function ProfileModal() {
 
         {/* Section: Akun DompetKu */}
         {!isCloudActive && (
-          <div className="space-y-2 p-3 bg-slate-800/50 border border-slate-700/60 rounded-2xl">
-            <span className="text-xs font-bold text-white">Masuk ke akun DompetKu</span>
-            <p className="text-[11px] text-slate-300 leading-relaxed">Buat akun dengan email dan kata sandi untuk menyimpan data di cloud dan mengaksesnya dari perangkat lain.</p>
+          <div className="space-y-2.5 p-3.5 bg-canvas border border-line rounded-xl">
+            <span className="text-xs font-semibold text-fg block">Masuk ke akun DompetKu</span>
+            <p className="text-[11px] text-fg-secondary leading-relaxed">
+              Buat akun dengan email dan kata sandi untuk menyimpan data di cloud dan mengaksesnya dari perangkat lain.
+            </p>
             <div className="grid grid-cols-2 gap-2">
-              <Link href="/login" onClick={closeProfileModal} className="rounded-xl bg-emerald-500 py-2.5 text-center text-xs font-bold text-slate-950">Masuk</Link>
-              <Link href="/register" onClick={closeProfileModal} className="rounded-xl border border-slate-600 py-2.5 text-center text-xs font-bold text-slate-100">Daftar</Link>
+              <Link
+                href="/login"
+                onClick={closeProfileModal}
+                className="min-h-10 rounded-xl bg-primary hover:bg-primary-hover text-primary-fg flex items-center justify-center text-xs font-semibold transition-colors"
+              >
+                Masuk
+              </Link>
+              <Link
+                href="/register"
+                onClick={closeProfileModal}
+                className="min-h-10 rounded-xl border border-line bg-surface hover:bg-elevated text-fg flex items-center justify-center text-xs font-semibold transition-colors"
+              >
+                Daftar
+              </Link>
             </div>
           </div>
         )}
 
-        {/* Konfigurasi URL Server VPS (untuk Aplikasi Android / Offline-First) */}
-        <div className="space-y-1.5 pt-2 border-t border-slate-800">
-          <label className="text-[11px] font-semibold text-slate-400 block">
+        {/* Konfigurasi URL Server VPS */}
+        <div className="space-y-1.5 pt-2 border-t border-line">
+          <label className="text-[11px] font-semibold text-fg-muted block">
             URL Server VPS (Opsional untuk APK)
           </label>
-          <div className="flex gap-1.5">
+          <div className="flex gap-2">
             <input
               type="text"
               value={serverInput}
@@ -202,7 +227,7 @@ export function ProfileModal() {
                 setServerTestResult(null);
               }}
               placeholder="http://192.168.1.10:3100"
-              className="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+              className="flex-1 min-h-10 bg-canvas border border-line rounded-xl px-3 py-1.5 text-xs text-fg placeholder:text-fg-muted focus:outline-none focus:border-line-strong"
             />
             <button
               type="button"
@@ -214,22 +239,22 @@ export function ProfileModal() {
                 setServerTestResult(result);
                 setIsTestingServer(false);
               }}
-              className="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300 cursor-pointer disabled:opacity-50"
+              className="min-h-10 px-3 rounded-xl bg-elevated hover:border-line-strong border border-line text-xs font-semibold text-fg cursor-pointer disabled:opacity-50 shrink-0"
             >
               {isTestingServer ? 'Tes...' : 'Simpan & Tes'}
             </button>
           </div>
           {serverTestResult && (
-            <p className={`text-[10px] ${serverTestResult.ok ? 'text-emerald-400' : 'text-rose-400'}`}>
+            <p className={`text-[11px] ${serverTestResult.ok ? 'text-fg font-medium' : 'text-fg-secondary'}`}>
               {serverTestResult.message}
             </p>
           )}
         </div>
 
-        {/* Daftar Profil Lokal yang Tersimpan (jika ada) */}
+        {/* Daftar Profil Lokal yang Tersimpan */}
         {profiles.length > 1 && !isCreatingNew && (
           <div>
-            <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">
+            <label className="font-mono text-[10px] font-semibold text-fg-muted uppercase tracking-wider block mb-2">
               Akun Lokal Lainnya
             </label>
             <div className="space-y-1.5 max-h-28 overflow-y-auto no-scrollbar">
@@ -239,19 +264,23 @@ export function ProfileModal() {
                   <button
                     key={p.id}
                     onClick={() => switchProfile(p.id)}
-                    className={`w-full flex items-center justify-between p-2 rounded-xl border text-left transition-colors cursor-pointer ${
+                    className={`w-full min-h-10 flex items-center justify-between p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                       isActive
-                        ? 'border-emerald-500 bg-emerald-500/10 text-white'
-                        : 'border-slate-800 bg-slate-800/40 text-slate-300 hover:bg-slate-800'
+                        ? 'border-primary bg-primary text-primary-fg'
+                        : 'border-line bg-canvas text-fg hover:bg-elevated'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-6 h-6 rounded-full bg-slate-700 text-slate-200 text-xs flex items-center justify-center font-bold">
+                      <div
+                        className={`w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold ${
+                          isActive ? 'bg-primary-fg text-primary' : 'bg-elevated text-fg'
+                        }`}
+                      >
                         {p.name.charAt(0).toUpperCase()}
                       </div>
                       <span className="text-xs font-semibold truncate">{p.name}</span>
                     </div>
-                    {isActive && <Check className="w-4 h-4 text-emerald-400 shrink-0" />}
+                    {isActive && <Check className="w-4 h-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />}
                   </button>
                 );
               })}
@@ -261,56 +290,56 @@ export function ProfileModal() {
 
         {/* Form Buat Profil Lokal Manual */}
         {isCreatingNew ? (
-          <form onSubmit={handleSubmit} className="space-y-3 pt-1 border-t border-slate-800">
+          <form onSubmit={handleSubmit} className="space-y-3 pt-2 border-t border-line">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-white">Buat Profil Lokal Baru</span>
+              <span className="text-xs font-semibold text-fg">Buat Profil Lokal Baru</span>
               <button
                 type="button"
                 onClick={() => setIsCreatingNew(false)}
-                className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                className="text-[11px] font-medium text-fg-muted hover:text-fg cursor-pointer"
               >
                 Batal
               </button>
             </div>
 
             <div>
-              <label className="text-[11px] font-medium text-slate-400 block mb-1">
+              <label className="text-[11px] font-medium text-fg-muted block mb-1">
                 Nama Lengkap / Panggilan
               </label>
               <div className="relative">
-                <User className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <User className="w-4 h-4 text-fg-muted absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.75} aria-hidden="true" />
                 <input
                   type="text"
                   placeholder="Cth: Budi Santoso"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                  className="w-full min-h-10 bg-canvas border border-line rounded-xl pl-9 pr-3 py-2 text-xs text-fg placeholder:text-fg-muted focus:outline-none focus:border-line-strong"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[11px] font-medium text-slate-400 block mb-1">
+              <label className="text-[11px] font-medium text-fg-muted block mb-1">
                 Email (Opsional)
               </label>
               <div className="relative">
-                <Mail className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-fg-muted absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.75} aria-hidden="true" />
                 <input
                   type="email"
                   placeholder="budi@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                  className="w-full min-h-10 bg-canvas border border-line rounded-xl pl-9 pr-3 py-2 text-xs text-fg placeholder:text-fg-muted focus:outline-none focus:border-line-strong"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md shadow-emerald-500/20 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+              className="w-full min-h-11 rounded-xl bg-primary hover:bg-primary-hover text-primary-fg font-semibold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
             >
-              <LogIn className="w-4 h-4" />
+              <LogIn className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Simpan Profil Lokal</span>
             </button>
           </form>
@@ -319,22 +348,22 @@ export function ProfileModal() {
             <button
               type="button"
               onClick={() => setIsCreatingNew(true)}
-              className="w-full py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700/60 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full min-h-10 rounded-xl bg-canvas hover:bg-elevated text-fg-secondary hover:text-fg text-xs font-semibold border border-line transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Gunakan Profil Lokal Offline</span>
             </button>
           )
         )}
 
         {/* Versi Aplikasi & Pembaruan */}
-        <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+        <div className="pt-3 border-t border-line space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="text-[11px] font-semibold text-slate-300">
-                DompetKu <span className="text-emerald-400">v{installedVersion}</span>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-fg">
+                DompetKu <span className="font-mono text-fg-secondary">v{installedVersion}</span>
               </p>
-              <p className="text-[10px] text-slate-500">
+              <p className="text-[11px] text-fg-muted truncate">
                 {updateStatus === 'up_to_date'
                   ? `Sudah versi terbaru (v${installedVersion})`
                   : updateStatus === 'error'
@@ -351,12 +380,12 @@ export function ProfileModal() {
                   closeProfileModal();
                 }
               }}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+              className="min-h-10 px-3 rounded-xl bg-elevated hover:border-line-strong border border-line text-xs font-semibold text-fg flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
             >
               {updateStatus === 'checking' ? (
-                <RefreshCw className="w-3 h-3 animate-spin text-sky-400" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" strokeWidth={1.75} aria-hidden="true" />
               ) : (
-                <Download className="w-3 h-3 text-emerald-400" />
+                <Download className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
               )}
               <span>{updateStatus === 'checking' ? 'Mengecek...' : 'Cek Pembaruan'}</span>
             </button>
@@ -364,11 +393,11 @@ export function ProfileModal() {
         </div>
 
         {/* Footer Security Note */}
-        <div className="pt-2 border-t border-slate-800/80 flex items-center gap-2 text-[10px] text-slate-500">
-          <Shield className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+        <div className="pt-2 border-t border-line flex items-center gap-2 text-[11px] text-fg-muted">
+          <Shield className="w-4 h-4 text-fg-secondary shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span>
             {isCloudActive
-              ? 'Tersimpan aman & terenkripsi di server database cloud Anda.'
+              ? 'Tersimpan aman di server database cloud Anda.'
               : 'Data tersimpan lokal di browser. Masuk ke akun DompetKu untuk backup cloud.'}
           </span>
         </div>

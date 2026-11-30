@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, Calendar, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import { useFinance } from '../../lib/store/financeContext';
 import { ReceiptCard } from '../../components/finance/ReceiptCard';
 import {
@@ -18,7 +18,6 @@ export default function ReportsPage() {
   const [periodType, setPeriodType] = useState<ReportPeriodType>('monthly');
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
 
-  // Navigasi periode sebelumnya & berikutnya
   const handlePrevPeriod = () => {
     const next = new Date(currentDate);
     if (periodType === 'weekly') {
@@ -47,7 +46,6 @@ export default function ReportsPage() {
     setCurrentDate(new Date());
   };
 
-  // Generate laporan struk secara deterministik
   const activeReport = useMemo(() => {
     if (periodType === 'weekly') {
       return generateWeeklyReceipt(transactions, categories, currentDate);
@@ -60,8 +58,9 @@ export default function ReportsPage() {
 
   if (!isLoaded) {
     return (
-      <div className="flex-1 flex items-center justify-center min-h-[60vh]">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-emerald-500" />
+      <div className="w-full max-w-md mx-auto px-4 py-4 pb-24 space-y-4">
+        <div className="h-12 rounded-xl bg-surface animate-pulse border border-line" />
+        <div className="h-96 rounded-xl bg-surface animate-pulse border border-line" />
       </div>
     );
   }
@@ -69,80 +68,68 @@ export default function ReportsPage() {
   return (
     <div className="w-full max-w-md mx-auto px-4 py-4 pb-24 space-y-4">
       {/* Header Halaman */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl font-black text-white tracking-tight flex items-center gap-1.5">
-            <span>Struk Keuangan</span>
-            <Sparkles className="w-4 h-4 text-amber-400" />
+          <h1 className="text-xl font-bold text-fg tracking-tight">
+            Struk Keuangan
           </h1>
-          <p className="text-xs text-slate-400">
-            Laporan otomatis ala struk belanja digital
+          <p className="text-xs text-fg-muted">
+            Laporan otomatis bergaya struk digital
           </p>
         </div>
 
         <button
           onClick={handleResetToCurrent}
-          className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 py-1 px-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 transition-colors"
+          className="min-h-10 px-3.5 rounded-xl bg-surface hover:bg-elevated border border-line text-xs font-semibold text-fg transition-colors duration-150 cursor-pointer"
         >
           Hari Ini
         </button>
       </div>
 
       {/* Segmented Period Switcher (Weekly / Monthly / Yearly) */}
-      <div className="grid grid-cols-3 gap-1 p-1 bg-slate-800/80 rounded-xl border border-slate-700/60">
-        <button
-          onClick={() => setPeriodType('weekly')}
-          className={`py-2 text-xs font-bold rounded-lg transition-all ${
-            periodType === 'weekly'
-              ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          Mingguan
-        </button>
-        <button
-          onClick={() => setPeriodType('monthly')}
-          className={`py-2 text-xs font-bold rounded-lg transition-all ${
-            periodType === 'monthly'
-              ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          Bulanan
-        </button>
-        <button
-          onClick={() => setPeriodType('yearly')}
-          className={`py-2 text-xs font-bold rounded-lg transition-all ${
-            periodType === 'yearly'
-              ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          Tahunan
-        </button>
+      <div className="grid grid-cols-3 gap-1 p-1 bg-surface rounded-xl border border-line">
+        {(
+          [
+            { id: 'weekly', label: 'Mingguan' },
+            { id: 'monthly', label: 'Bulanan' },
+            { id: 'yearly', label: 'Tahunan' },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setPeriodType(tab.id)}
+            className={`min-h-10 text-xs font-semibold rounded-lg transition-colors duration-150 cursor-pointer ${
+              periodType === tab.id
+                ? 'bg-primary text-primary-fg'
+                : 'text-fg-secondary hover:text-fg'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
-      {/* Navigasi Periode (‹ Tanggal ›) */}
-      <div className="flex items-center justify-between bg-slate-800/50 p-2 rounded-xl border border-slate-700/40">
+      {/* Navigasi Periode */}
+      <div className="flex items-center justify-between bg-surface p-1.5 rounded-xl border border-line">
         <button
           onClick={handlePrevPeriod}
-          className="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
+          className="w-10 h-10 rounded-lg bg-elevated/70 hover:bg-elevated text-fg flex items-center justify-center transition-colors duration-150 cursor-pointer"
           aria-label="Periode Sebelumnya"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
 
-        <div className="flex items-center gap-1.5 text-xs font-bold text-white text-center">
-          <Calendar className="w-3.5 h-3.5 text-slate-400" />
+        <div className="flex items-center gap-2 text-xs font-semibold text-fg text-center">
+          <Calendar className="w-4 h-4 text-fg-muted" strokeWidth={1.75} aria-hidden="true" />
           <span>{activeReport.dateRangeLabel}</span>
         </div>
 
         <button
           onClick={handleNextPeriod}
-          className="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
+          className="w-10 h-10 rounded-lg bg-elevated/70 hover:bg-elevated text-fg flex items-center justify-center transition-colors duration-150 cursor-pointer"
           aria-label="Periode Berikutnya"
         >
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
 

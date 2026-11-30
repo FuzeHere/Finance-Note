@@ -12,84 +12,73 @@ export function Navbar() {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-30 w-full bg-slate-900/90 dark:bg-slate-900/90 light:bg-white/90 backdrop-blur-md border-b border-slate-800/80 dark:border-slate-800/80 px-4 py-2.5 transition-colors">
-      <div className="max-w-md mx-auto flex items-center justify-between">
+    <header className="sticky top-0 z-30 w-full bg-canvas/90 backdrop-blur-md border-b border-line px-4 py-2.5 transition-colors duration-200">
+      <div className="max-w-md mx-auto flex items-center justify-between gap-2">
         {/* Brand & Date */}
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
-            <Wallet2 className="w-4 h-4 text-slate-950 stroke-[2.5]" />
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-primary text-primary-fg flex items-center justify-center shrink-0">
+            <Wallet2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
           </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <h1 className="text-sm font-bold tracking-tight text-white">DompetKu</h1>
-              <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[9px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Receipt
-              </span>
-            </div>
-            <p className="text-[10px] text-slate-400 font-medium">
+          <div className="min-w-0">
+            <h1 className="text-sm font-bold tracking-tight text-fg leading-tight">DompetKu</h1>
+            <p className="font-mono text-[11px] text-fg-muted truncate">
               {formatDateIndo(todayStr, true)}
             </p>
           </div>
         </div>
 
-        {/* Action Controls: Akun Pengguna, Tema, dan Reset Data */}
-        <div className="flex items-center gap-1.5">
-          {/* Tombol Opsi Pakai Akun / Profil dengan Indikator Cloud */}
+        {/* Action Controls */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={openProfileModal}
-            className={`flex items-center gap-1.5 py-1 px-2 rounded-full border text-xs font-semibold transition-colors cursor-pointer ${
-              isCloudActive
-                ? 'bg-sky-950/40 hover:bg-sky-900/50 border-sky-500/40 text-sky-200'
-                : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-700/70 text-slate-200'
-            }`}
+            className="flex items-center gap-2 min-h-10 px-3 rounded-xl bg-surface hover:bg-elevated border border-line text-fg text-xs font-semibold transition-colors duration-150 cursor-pointer"
             title={isCloudActive ? 'Akun DompetKu (Cloud Sync Aktif)' : 'Pengaturan Akun'}
+            aria-label={isCloudActive ? 'Akun DompetKu (Cloud Sync Aktif)' : 'Pengaturan Akun'}
           >
             {currentUser.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={currentUser.avatar}
                 alt={currentUser.name}
-                className="w-5 h-5 rounded-full object-cover shrink-0"
+                className="w-5 h-5 rounded-full object-cover shrink-0 border border-line"
               />
             ) : (
-              <div
-                className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 ${
-                  isCloudActive ? 'bg-sky-400 text-slate-950' : 'bg-emerald-500 text-slate-950'
-                }`}
-              >
-                {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : <User className="w-3 h-3" />}
+              <div className="w-5 h-5 rounded-full bg-primary text-primary-fg flex items-center justify-center text-[10px] font-bold shrink-0">
+                {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : <User className="w-3 h-3" strokeWidth={1.75} />}
               </div>
             )}
-            <span className="text-[11px] max-w-[70px] truncate font-medium">
+            <span className="text-xs max-w-[76px] truncate font-medium">
               {currentUser.isGuest ? 'Masuk' : currentUser.name}
             </span>
             {isCloudActive && (
               cloudSyncStatus === 'syncing' ? (
-                <RefreshCw className="w-3 h-3 text-sky-400 animate-spin shrink-0" />
+                <RefreshCw className="w-3.5 h-3.5 text-fg-muted animate-spin shrink-0" strokeWidth={1.75} aria-hidden="true" />
               ) : (
-                <Cloud className="w-3 h-3 text-sky-400 shrink-0" />
+                <Cloud className="w-3.5 h-3.5 text-fg-secondary shrink-0" strokeWidth={1.75} aria-hidden="true" />
               )
             )}
           </button>
 
-          {/* Tombol Toggle Tema Gelap / Terang */}
           <button
             onClick={toggleTheme}
-            className="p-1.5 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-amber-400 transition-all cursor-pointer hover:scale-105 active:scale-95"
-            aria-label="Toggle Tema Gelap atau Terang"
+            className="w-10 h-10 rounded-xl bg-surface hover:bg-elevated border border-line text-fg flex items-center justify-center transition-colors duration-150 cursor-pointer"
+            aria-label={theme === 'dark' ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
             title={theme === 'dark' ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-sky-400" />}
+            {theme === 'dark' ? (
+              <Sun className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Moon className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            )}
           </button>
 
-          {/* Tombol Opsi Reset All Data Cepat */}
           <button
             onClick={openResetModal}
-            className="p-1.5 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-400 hover:text-rose-400 transition-all cursor-pointer"
+            className="w-10 h-10 rounded-xl bg-surface hover:bg-elevated border border-line text-fg-secondary hover:text-fg flex items-center justify-center transition-colors duration-150 cursor-pointer"
             aria-label="Reset Semua Data"
             title="Reset Semua Data"
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       </div>

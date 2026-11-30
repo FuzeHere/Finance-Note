@@ -1,21 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "../components/layout/AppShell";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
   title: "DompetKu — Pencatat Keuangan Pribadi & Struk Otomatis",
-  description: "Aplikasi pencatat keuangan pribadi mobile-first dengan laporan otomatis bergaya struk belanja digital yang elegan.",
+  description:
+    "Aplikasi pencatat keuangan pribadi mobile-first dengan laporan otomatis bergaya struk belanja digital.",
   applicationName: "DompetKu",
   appleWebApp: {
     capable: true,
@@ -25,7 +26,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090d16",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eff6ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#1d2433" },
+  ],
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -40,9 +44,10 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-[#090d16]">
+      <body className="min-h-full flex flex-col bg-canvas text-fg font-sans">
         <AppShell>{children}</AppShell>
       </body>
     </html>

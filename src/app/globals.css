@@ -1,19 +1,86 @@
 @import "tailwindcss";
 
-:root {
-  --background: #0f172a; /* Slate 900 dark modern base */
-  --foreground: #f8fafc;
-  --card-bg: #1e293b;
-  --receipt-bg: #fffdfa;
-  --receipt-fg: #1c1917;
-  --receipt-border: #e7e5e4;
+:root,
+html.light {
+  --bg-canvas: #eff6ee;
+  --bg-surface: #e4ebe6;
+  --bg-elevated: #dae2de;
+  --bg-hero: #273043;
+  --fg-primary: #273043;
+  --fg-secondary: #454e63;
+  --fg-muted: #5b647a;
+  --fg-hero: #eff6ee;
+  --fg-hero-muted: #b4b9cb;
+  --border-subtle: rgba(145, 151, 174, 0.38);
+  --border-strong: rgba(39, 48, 67, 0.32);
+  --accent-primary: #273043;
+  --accent-primary-fg: #eff6ee;
+  --accent-primary-hover: #333f57;
+  --scrim: rgba(25, 31, 44, 0.58);
+
+  --receipt-bg: #eff6ee;
+  --receipt-fg: #273043;
+  --receipt-border: rgba(145, 151, 174, 0.55);
+}
+
+html.dark {
+  --bg-canvas: #1d2433;
+  --bg-surface: #273043;
+  --bg-elevated: #343e54;
+  --bg-hero: #eff6ee;
+  --fg-primary: #eff6ee;
+  --fg-secondary: #b9bfcf;
+  --fg-muted: #9197ae;
+  --fg-hero: #273043;
+  --fg-hero-muted: #454e63;
+  --border-subtle: rgba(145, 151, 174, 0.24);
+  --border-strong: rgba(239, 246, 238, 0.28);
+  --accent-primary: #eff6ee;
+  --accent-primary-fg: #273043;
+  --accent-primary-hover: #dfe8de;
+  --scrim: rgba(12, 16, 24, 0.72);
+
+  --receipt-bg: #eff6ee;
+  --receipt-fg: #273043;
+  --receipt-border: rgba(145, 151, 174, 0.55);
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-hero: var(--bg-hero);
+  --color-fg: var(--fg-primary);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted: var(--fg-muted);
+  --color-hero-fg: var(--fg-hero);
+  --color-hero-muted: var(--fg-hero-muted);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-primary: var(--accent-primary);
+  --color-primary-fg: var(--accent-primary-fg);
+  --color-primary-hover: var(--accent-primary-hover);
+  --color-ink: #273043;
+  --color-steel: #9197ae;
+  --color-paper: #eff6ee;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 body {
-  background-color: #090d16;
-  color: #f8fafc;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--fg-primary);
+  font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--fg-primary);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Struk Fisik Thermal Receipt Styling */
@@ -21,38 +88,22 @@ body {
   background-color: var(--receipt-bg);
   color: var(--receipt-fg);
   position: relative;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 12px 28px -8px rgba(39, 48, 67, 0.16);
 }
 
-/* Efek Tepi Gerigi Struk Atas & Bawah */
-.receipt-top-cut {
-  background: radial-gradient(circle at 10px 0, transparent 0, transparent 6px, var(--receipt-bg) 7px);
-  background-size: 20px 10px;
-  height: 10px;
-  width: 100%;
-}
-
-.receipt-bottom-cut {
-  background: radial-gradient(circle at 10px 10px, transparent 0, transparent 6px, var(--receipt-bg) 7px);
-  background-size: 20px 10px;
-  height: 10px;
-  width: 100%;
-}
-
-/* Garis putus-putus khas struk belanja */
 .receipt-dashed-divider {
-  border-top: 2px dashed #d6d3d1;
+  border-top: 1.5px dashed var(--receipt-border);
   margin: 12px 0;
 }
 
 .receipt-dotted-divider {
-  border-top: 1px dotted #a8a29e;
+  border-top: 1px dotted var(--receipt-border);
   margin: 8px 0;
 }
 
 /* Safe area mobile padding */
 .safe-area-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 20px);
+  padding-bottom: env(safe-area-inset-bottom, 16px);
 }
 
 /* Custom scrollbar untuk mobile slider */
@@ -66,6 +117,18 @@ body {
 
 /* Monospace receipt numbers */
 .receipt-mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
