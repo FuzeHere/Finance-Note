@@ -4,11 +4,13 @@ import React from 'react';
 import { usePathname } from 'next/navigation';
 import { FinanceProvider, useFinance } from '../../lib/store/financeContext';
 import { ThemeProvider, useTheme } from '../../lib/store/themeContext';
+import { AppUpdateProvider } from '../../lib/updater/appUpdateContext';
 import { Navbar } from './Navbar';
 import { BottomNav } from './BottomNav';
 import { TransactionModal } from '../finance/TransactionModal';
 import { ProfileModal } from '../profile/ProfileModal';
 import { ResetAllDataModal } from '../common/ResetAllDataModal';
+import { AppUpdateModal } from '../common/AppUpdateModal';
 
 function AppContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -34,6 +36,7 @@ function AppContent({ children }: { children: React.ReactNode }) {
       />
       <ProfileModal />
       <ResetAllDataModal />
+      <AppUpdateModal />
     </div>
   );
 }
@@ -42,7 +45,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider>
       <FinanceProvider>
-        <AppContent>{children}</AppContent>
+        <AppUpdateProvider>
+          <AppContent>{children}</AppContent>
+        </AppUpdateProvider>
       </FinanceProvider>
     </ThemeProvider>
   );

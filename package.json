@@ -1,6 +1,6 @@
 {
   "name": "finance-note",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev -p 3100",
@@ -8,7 +8,11 @@
     "build:mobile": "node scripts/build-mobile.cjs",
     "start": "node scripts/start-production.cjs",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "version:patch": "node scripts/bump-version.cjs patch",
+    "version:minor": "node scripts/bump-version.cjs minor",
+    "version:major": "node scripts/bump-version.cjs major",
+    "android:setup-keystore": "node scripts/setup-android-keystore.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

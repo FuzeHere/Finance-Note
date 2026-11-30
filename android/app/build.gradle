@@ -1,4 +1,41 @@
+import groovy.json.JsonSlurper
+
 apply plugin: 'com.android.application'
+
+def readPackageVersion() {
+    def pkgFile = file("../../package.json")
+    if (pkgFile.exists()) {
+        def pkgJson = new JsonSlurper().parseText(pkgFile.getText("UTF-8"))
+        if (pkgJson?.version) {
+            return pkgJson.version.toString().trim()
+        }
+    }
+    return "1.0.0"
+}
+
+def computeVersionCode(String versionStr) {
+    def clean = versionStr.replaceFirst("^v", "").split("[-+]")[0]
+    def parts = clean.tokenize(".")
+    int major = (parts.size() > 0 && parts[0].isInteger()) ? parts[0].toInteger() : 1
+    int minor = (parts.size() > 1 && parts[1].isInteger()) ? parts[1].toInteger() : 0
+    int patch = (parts.size() > 2 && parts[2].isInteger()) ? parts[2].toInteger() : 0
+    return major * 1000000 + minor * 1000 + patch
+}
+
+def appVersionName = readPackageVersion()
+if (project.hasProperty("appVersionName")) {
+    appVersionName = project.property("appVersionName").toString()
+}
+int appVersionCode = computeVersionCode(appVersionName)
+if (project.hasProperty("appVersionCode")) {
+    appVersionCode = project.property("appVersionCode").toString().toInteger()
+}
+
+def ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
+def ksPass = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+def kAlias = System.getenv("ANDROID_KEY_ALIAS")
+def kPass = System.getenv("ANDROID_KEY_PASSWORD")
+def hasReleaseKeystore = ksPath != null && !ksPath.isEmpty() && file(ksPath).exists() && ksPass && kAlias && kPass
 
 android {
     namespace = "com.financenote.dompetku"
@@ -7,8 +44,8 @@ android {
         applicationId "com.financenote.dompetku"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +53,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (hasReleaseKeystore) {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias kAlias
+                keyPassword kPass
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig = hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
@@ -33,6 +81,7 @@ repositories {
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.core:core:$androidxCoreVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')

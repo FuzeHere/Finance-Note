@@ -4,6 +4,17 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      bump_type:
+        description: 'Semantic version bump type'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - patch
+          - minor
+          - major
 
 permissions:
   contents: write
@@ -15,6 +26,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -37,35 +50,63 @@ jobs:
           npm run lint
           npm test
 
+      - name: Resolve Semantic Version
+        id: semver
+        env:
+          INPUT_BUMP_TYPE: ${{ inputs.bump_type || 'auto' }}
+        run: node scripts/ci-resolve-version.cjs
+
       - name: Build static web export for Capacitor
+        env:
+          NEXT_PUBLIC_APP_VERSION: ${{ steps.semver.outputs.version }}
         run: npm run build:mobile
 
       - name: Sync Capacitor Android
         run: npx cap sync android
 
-      - name: Build Android Debug APK
+      - name: Prepare Android Signing Keystore
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "${{ runner.temp }}/dompetku-release.p12"
+            echo "ANDROID_KEYSTORE_PATH=${{ runner.temp }}/dompetku-release.p12" >> "$GITHUB_ENV"
+          else
+            echo "::notice::ANDROID_KEYSTORE_BASE64 is not set. Falling back to debug signing key. Run 'npm run android:setup-keystore' for consistent release signing."
+          fi
+
+      - name: Build Android Release APK
         working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk DompetKu-debug.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk "${{ steps.semver.outputs.apk_name }}"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DompetKu-APK
-          path: DompetKu-debug.apk
+          name: DompetKu-${{ steps.semver.outputs.tag }}
+          path: ${{ steps.semver.outputs.apk_name }}
 
-      - name: Publish APK to GitHub Release (Deployments)
+      - name: Publish APK to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-latest
-          name: DompetKu Android APK (Latest)
+          tag_name: ${{ steps.semver.outputs.tag }}
+          name: DompetKu ${{ steps.semver.outputs.tag }}
           body: |
-            Build otomatis Android APK (Offline-First + Auto-Sync) dari commit `${{ github.sha }}`.
-            Download `DompetKu-debug.apk` di bawah untuk install di Android.
-          files: DompetKu-debug.apk
+            ## DompetKu Android ${{ steps.semver.outputs.tag }}
+            - **Version**: `${{ steps.semver.outputs.version }}` (`versionCode: ${{ steps.semver.outputs.version_code }}`)
+            - **Commit**: `${{ github.sha }}`
+
+            ### Perubahan
+            ${{ steps.semver.outputs.changelog }}
+          files: ${{ steps.semver.outputs.apk_name }}
           prerelease: false
           make_latest: true

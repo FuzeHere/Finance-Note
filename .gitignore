@@ -22,6 +22,10 @@ __pycache__/
 # misc
 .DS_Store
 *.pem
+*.keystore
+*.jks
+*.p12
+*.credentials.json
 
 # debug
 npm-debug.log*
